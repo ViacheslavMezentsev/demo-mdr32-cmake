@@ -1,0 +1,13 @@
+int InitTarget(void)
+{
+    int r;
+    r = JLINK_JTAG_SetDeviceId(0, 0x000006DF);
+    r = JLINK_CORESIGHT_Configure("IRPre=0;DRPre=0;IRPost=0;DRPost=0;IRLenDevice=0");
+    return r;
+}
+
+void AfterResetTarget(void)
+{
+    // RST_CLK.CPU_CLOCK = 0x100: CPU_C1=HSI, HCLK=CPU_C3=CPU_C2=CPU_C1
+    JLINK_MEM_WriteU32(0x5002000C, 0x00000100);
+}

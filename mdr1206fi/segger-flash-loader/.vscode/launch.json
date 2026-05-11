@@ -1,0 +1,87 @@
+{
+    "configurations" :
+    [
+      {
+          "name": "Debug (gdb/jlink)",
+          "cwd": "${workspaceRoot}",
+          "executable": "${config:executable}",
+          "interface": "jtag",
+          "request": "launch",
+          "type": "cortex-debug",
+          "servertype": "jlink",
+          "device": "${config:device}",
+          "preLaunchTask": "CMake: build",
+          "overrideLaunchCommands": [
+              "monitor halt",
+              "monitor reset",
+              "monitor halt",
+              "break main",
+              "continue"
+          ],
+          // "runToEntryPoint": "main",  ← убрать, CP1252/UTF-32 баг GDB
+          "svdFile": "${config:svdFile}",
+          "liveWatch": { "enabled": false, "samplesPerSecond": 2 }
+      },
+      {
+          "name": "Debug RAM (gdb/jlink)",
+          "cwd": "${workspaceRoot}",
+          "executable": "${config:executable}",
+          "interface": "jtag",
+          "request": "launch",
+          "type": "cortex-debug",
+          "servertype": "jlink",
+          "device": "${config:device}",
+          "preLaunchTask": "CMake: build",
+          "overrideLaunchCommands": [
+              "monitor halt",          // Останавливаем ядро
+              "load",                  // Загружаем ELF в RAM (0x40000000)
+              "monitor halt",          // Повторный halt — гарантируем остановку после load
+              "monitor exec SetRTTSearchRanges 0x40010000 0x8000",
+              "set $pc = &_start",
+              //"set $pc = 0x40000000",  // Явно выставляем PC на начало RAM (стартовый адрес RAM+J режима)
+              "break main",            // Брейкпоинт на main через GDB (обход проблемы с кодировкой)
+              "continue"               // Запускаем до main
+          ],
+          // НЕ используем runToEntryPoint — из-за бага кодировки CP1252/UTF-32 в этой версии GDB
+          // "runToEntryPoint": "main",
+          "showDevDebugOutput": "raw", // Временно включить для диагностики
+          "svdFile": "${config:svdFile}",
+          "liveWatch": { "enabled": false, "samplesPerSecond": 2 }
+      },
+      {
+        "name" : "Debug (ocd/jlink)",
+        "cwd" : "${workspaceRoot}",
+        "executable" : "${config:executable}",
+        "interface": "jtag",
+        "request" : "launch",
+        "type" : "cortex-debug",
+        "servertype" : "openocd",
+        "device" : "${config:device}",
+        "preLaunchTask" : "CMake: build",
+        "preRestartCommands" : [ "load", "enable breakpoint", "monitor halt" ],
+        "runToEntryPoint" : "main",
+        //"showDevDebugOutput" : "raw",
+        "svdFile" : "${config:svdFile}",
+        "configFiles": [ "interface/jlink.cfg", "target/${config:targetFamily}.cfg" ],
+        "liveWatch": { "enabled": false, "samplesPerSecond": 2 },
+      },
+      {
+        "name" : "Debug (ocd/blueprog)",
+        "cwd" : "${workspaceRoot}",
+        "executable" : "${config:executable}",
+        "interface": "jtag",
+        "request" : "launch",
+        "type" : "cortex-debug",
+        "servertype" : "openocd",
+        "device" : "${config:device}",
+        "preLaunchTask" : "CMake: build",
+        "preRestartCommands" : [ "load", "enable breakpoint", "monitor reset halt" ],
+        "runToEntryPoint" : "main",
+        //"showDevDebugOutput" : "raw",
+        "svdFile" : "${config:svdFile}",
+        "configFiles": [ "interface/ftdi/blueprog.cfg", "target/${config:targetFamily}.cfg" ],
+        "liveWatch": { "enabled": false, "samplesPerSecond": 2 },
+      },
+    ],
+    "version" : "0.2.0"
+  }

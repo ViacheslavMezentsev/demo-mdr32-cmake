@@ -1,0 +1,7 @@
+<Database>
+  <Device>
+    <ChipInfo Vendor="Milandr" Name="MDR1206FI" Core="JLINK_CORE_RV32" WorkRAMAddr="0x40000000" WorkRAMSize="0x18000" JLinkScriptFile="MDR1206FI.jlinkscript"/>
+    <!-- Основная область Flash (Main): 512 КБ по адресу 0x10000000 -->
+    <FlashBankInfo Name="Internal Flash" BaseAddr="0x10000000" MaxSize="0x00080000" Loader="loader.elf" LoaderType="FLASH_ALGO_TYPE_OPEN" />
+  </Device>
+</Database>
